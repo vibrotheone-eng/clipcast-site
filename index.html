@@ -1,8 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClipCast</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.5}</style></head><body><main class="narrow" style="max-width:720px">
+<title>ClipCast</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.55;color:#222}nav a{margin-right:14px}h2{margin-top:28px}</style></head><body>
+<nav><a href="./">Home</a><a href="app/">Open ClipCast</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
 <h1>🎬 ClipCast</h1>
 
-<p>ClipCast is a private tool its owner uses to schedule his own YouTube Shorts and TikTok videos. It is not open to the public and has no sign-ups.</p>
-<p><a href="privacy.html">Privacy policy</a></p>
-
-</main></body></html>
+<p><b>ClipCast is a personal scheduling tool.</b> Its only user is its owner, an independent creator who posts short Minecraft (Donut SMP) clips. ClipCast uploads his finished YouTube Shorts to <b>his own YouTube channel</b> at the times he picks, so he does not have to be at his computer when a Short goes live. It is not offered to the public and has no sign-ups.</p>
+<h2>What it does</h2>
+<ul>
+<li>The owner adds a finished Short (video file, title, description, tags, privacy setting and time) in the ClipCast web page or the ClipCast desktop app.</li>
+<li>At the chosen time, ClipCast uploads it to the owner's channel with the YouTube Data API (<code>videos.insert</code>), using the title, description, tags and privacy setting the owner chose.</li>
+<li>If the owner wrote one, it posts a first comment on that video (<code>commentThreads.insert</code>).</li>
+<li>It reads the view count of the owner's own uploads (<code>videos.list</code>) to show him which Shorts are doing well.</li>
+</ul>
+<p>ClipCast never uploads anything the owner did not add himself, never changes other people's videos or channels, and does not download or re-host any YouTube content.</p>
+<h2>How it works</h2>
+<p>The owner signs in with Google once (OAuth). The upload job runs on GitHub Actions in the owner's private repository; the Google sign-in token is stored there as an encrypted secret that only the owner can access.</p>
+<p><a href="app/">Open ClipCast</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy policy</a></p>
+<hr><p style="font-size:14px;color:#666">ClipCast uses YouTube API Services. By using ClipCast you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See also the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Contact: vibrotheone@gmail.com · Updated 13 December 2026</p>
+</body></html>

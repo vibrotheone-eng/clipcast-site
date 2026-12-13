@@ -1,16 +1,32 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClipCast</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.5}</style></head><body><main class="narrow" style="max-width:720px">
+<title>ClipCast – Privacy policy</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.55;color:#222}nav a{margin-right:14px}h2{margin-top:28px}</style></head><body>
+<nav><a href="./">Home</a><a href="app/">Open ClipCast</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
 <h1>🎬 ClipCast</h1>
 
 <h2>Privacy policy</h2>
-<p>ClipCast is used only by its owner to upload his own videos to his own YouTube channel and TikTok account.</p>
+<p>ClipCast is used only by its owner to post his own videos to his own YouTube channel (and his own TikTok account). ClipCast uses YouTube API Services; by using it you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>, and Google's handling of your data is covered by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+<h2>What ClipCast accesses (with your permission)</h2>
 <ul>
-<li><b>What it accesses:</b> with the owner's permission (Google/TikTok sign-in), it uploads videos, reads basic channel info and video view counts, and posts a comment on the owner's own videos.</li>
-<li><b>What it stores:</b> the sign-in tokens (encrypted), the videos waiting to be posted, their titles and their view counts. Nothing about any other person is collected.</li>
-<li><b>Sharing:</b> no data is sold or shared with anyone. Data is only sent to YouTube and TikTok to post the owner's videos.</li>
-<li><b>Deleting:</b> the owner can disconnect an account at any time in ClipCast, or remove access at myaccount.google.com/permissions. Old video files are deleted automatically.</li>
-<li>ClipCast's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</li>
+<li><b>Upload videos</b> to your channel (scope <code>youtube.upload</code>).</li>
+<li><b>Read basic channel info and the view counts of your own videos</b> (scope <code>youtube.readonly</code>).</li>
+<li><b>Post a comment on your own videos</b>, only when you wrote one (scope <code>youtube.force-ssl</code>).</li>
 </ul>
-<p>Contact: vibrotheone@gmail.com</p>
-
-</main></body></html>
+<h2>What ClipCast stores, and where</h2>
+<ul>
+<li>Your Google sign-in token: encrypted, as a secret in your private GitHub repository and in the ClipCast app on your own computer.</li>
+<li>Videos waiting to be posted with their title, description, tags and time: in your private GitHub repository. Each video file is deleted right after it is posted.</li>
+<li>After posting: the YouTube video ID, link and posting time, plus view counts of your own videos. Data from the YouTube API is refreshed or deleted within 30 days.</li>
+<li>The ClipCast web page stores your GitHub access key only in your own browser (local storage). It uses no cookies, ads or analytics.</li>
+</ul>
+<p>ClipCast collects nothing about any other person.</p>
+<h2>Sharing</h2>
+<p>No data is sold or shared. Data is only sent to YouTube (and TikTok) to post your videos, and to GitHub, which stores your private queue.</p>
+<h2>Deleting your data and removing access</h2>
+<ul>
+<li>Remove ClipCast's access to your Google account at any time: <a href="https://security.google.com/settings/security/permissions">Google security settings → Third-party access</a>. The stored token then stops working.</li>
+<li>Disconnect the account in ClipCast, or delete the private repository, to delete everything ClipCast stored. "Disconnect this device" in the web page removes the key from that browser.</li>
+<li>Ask for deletion by email: vibrotheone@gmail.com.</li>
+</ul>
+<p>ClipCast's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<hr><p style="font-size:14px;color:#666">ClipCast uses YouTube API Services. By using ClipCast you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See also the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Contact: vibrotheone@gmail.com · Updated 13 December 2026</p>
+</body></html>
