@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClipCast</title>
+<meta name="theme-color" content="#16121c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#16121c;--card:#211b29;--line:#342b40;--text:#f3eef8;--dim:#a99bb8;--pink:#ff5fa2;--green:#3ddc84;--red:#ff5a5a;--amber:#ffb547}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:40px}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px}
+header h1 span{color:var(--pink)}
+#runline{margin-left:auto;font-size:12px;color:var(--dim);text-align:right}
+main{max-width:640px;margin:0 auto;padding:14px}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+nav button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--dim);padding:10px 6px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+nav button.on{color:var(--text);border-color:var(--pink);background:#2c1f33}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px;font-weight:600}
+input,textarea,select{width:100%;background:#120e17;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+input[type=file]{padding:12px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{background:var(--pink);color:#1a0d14;border:0;border-radius:10px;padding:12px 14px;font-weight:800;font-size:15px;cursor:pointer;width:100%;margin-top:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.small{background:#120e17;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer}
+.small.danger{color:var(--red)}
+.item{display:flex;flex-direction:column;gap:4px}
+.item .t{font-weight:700}
+.item .m{font-size:13px;color:var(--dim)}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#120e17;border:1px solid var(--line)}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+a{color:var(--pink)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2c1f33;border:1px solid var(--pink);padding:10px 16px;border-radius:12px;max-width:92%;display:none;z-index:9;font-weight:600}
+.bar{height:8px;background:#120e17;border-radius:9px;overflow:hidden;margin-top:10px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .2s}
+.empty{color:var(--dim);text-align:center;padding:24px 0}
+.help{font-size:13px;color:var(--dim)}
+.help ol{padding-left:18px;margin:6px 0}
+code{background:#120e17;padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<header><h1>🍩 Clip<span>Cast</span></h1><div id="runline"></div></header>
+<main>
+
+<section id="setup" class="card" hidden>
+  <h2 style="margin:0 0 6px;font-size:18px">Connect ClipCast</h2>
+  <div class="help">You only do this once on each phone or PC.
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new token</a>.</li>
+      <li>Name: <code>ClipCast</code>. Expiration: 1 year.</li>
+      <li>Repository access: <b>Only select repositories</b> → <code>clipcast-cloud</code>.</li>
+      <li>Permissions → Repository: <b>Contents: Read and write</b>, <b>Actions: Read and write</b>.</li>
+      <li>Generate, copy it, paste it below.</li>
+    </ol>
+    The key stays only on this device.
+  </div>
+  <label>GitHub key (token)</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label>Cloud repo</label>
+  <input id="repo" value="vibrotheone-eng/clipcast-cloud">
+  <button class="btn" id="connect">Connect</button>
+</section>
+
+<div id="app" hidden>
+<nav>
+  <button data-tab="new" class="on">➕ New</button>
+  <button data-tab="queue">⏳ Queue <span id="nq"></span></button>
+  <button data-tab="posted">✅ Posted</button>
+  <button data-tab="failed">❌ Failed <span id="nf"></span></button>
+</nav>
+
+<section id="tab-new" class="card">
+  <label>Video (Short, up to 95 MB)</label>
+  <input id="file" type="file" accept="video/*">
+  <label>Title (your hook)</label>
+  <input id="title" maxlength="100" placeholder="Bro got trapped by a 8yo 💀">
+  <label>Description</label>
+  <textarea id="desc">#donutsmp #drdonut #minecraft #shorts</textarea>
+  <label>When</label>
+  <select id="when">
+    <option value="best">Best free time (auto)</option>
+    <option value="now">Now (next cloud run)</option>
+    <option value="pick">Pick a time…</option>
+  </select>
+  <input id="pick" type="datetime-local" hidden style="margin-top:8px">
+  <div class="help" id="bestline" style="margin-top:6px"></div>
+  <div class="row">
+    <div><label>Privacy</label>
+      <select id="privacy"><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private (test)</option></select></div>
+    <div><label>Tags</label><input id="tags" value="donutsmp, drdonut, minecraft, shorts"></div>
+  </div>
+  <label>First comment (optional)</label>
+  <input id="comment" placeholder="Which part got you? 💀">
+  <div class="bar" id="bar"><i></i></div>
+  <button class="btn" id="send">Send to cloud ☁️</button>
+</section>
+
+<section id="tab-queue" hidden></section>
+<section id="tab-posted" hidden></section>
+<section id="tab-failed" hidden></section>
+
+<div class="help" style="text-align:center;margin-top:18px">
+  Times are Tanzania time. Posts go out within ~30 min of their time, even with your PC off.<br>
+  <a href="#" id="refresh">Refresh</a> · <a href="#" id="logout">Disconnect this device</a>
+</div>
+</div>
+</main>
+<div id="msg"></div>
+
+<script>
+"use strict";
+const TZ_OFF = 3;                       // Africa/Dar_es_Salaam, no DST
+const SLOTS = [10, 12, 14, 16, 18];     // best YouTube Shorts hours (local)
+const PER_DAY = 4;
+const MAX_MB = 95;
+const $ = s => document.querySelector(s);
+const mem = {};
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return mem[k] ?? null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){ mem[k]=v; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} delete mem[k]; }
+};
+let TOKEN = store.get("cc_token"), REPO = store.get("cc_repo") || "vibrotheone-eng/clipcast-cloud", BRANCH = null;
+let state = { queue: [], posted: [], failed: [] };
+
+function toast(t, ms){ const m=$("#msg"); m.textContent=t; m.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(()=>m.style.display="none", ms||3500); }
+function el(tag, attrs, ...kids){ const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs||{})){ if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k,v);} for(const c of kids){ if(c!=null) e.append(c.nodeType?c:document.createTextNode(String(c))); } return e; }
+
+// ---------- time (always Tanzania time, whatever the device clock zone) ----------
+const pad = n => String(n).padStart(2,"0");
+function localParts(d){ const x=new Date(d.getTime()+TZ_OFF*3600e3); return {y:x.getUTCFullYear(),mo:x.getUTCMonth()+1,d:x.getUTCDate(),h:x.getUTCHours(),mi:x.getUTCMinutes()}; }
+function fmt(d){ const p=localParts(d); return `${p.y}-${pad(p.mo)}-${pad(p.d)} ${pad(p.h)}:${pad(p.mi)}`; }
+function parse(s){ if(!s || /^(now|next)$/i.test(s)) return null; const m=String(s).match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/); if(!m) return null; return new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4]-TZ_OFF,+m[5])); }
+function nice(s){ const d=parse(s); if(!d) return "next cloud run"; const today=fmt(new Date()).slice(0,10), tom=fmt(new Date(Date.now()+864e5)).slice(0,10), day=s.slice(0,10); const w = day===today?"Today":day===tom?"Tomorrow":new Date(d.getTime()+TZ_OFF*3600e3).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}); return `${w} ${s.slice(11,16)}`; }
+function bestSlot(){
+  const taken = new Set(state.queue.map(q=>q.meta.time)), perDay = {};
+  for(const q of state.queue){ const t=q.meta.time||""; perDay[t.slice(0,10)]=(perDay[t.slice(0,10)]||0)+1; }
+  const soon = Date.now()+20*60e3;
+  for(let day=0; day<30; day++){
+    const base = localParts(new Date(Date.now()+day*864e5));
+    const ds = `${base.y}-${pad(base.mo)}-${pad(base.d)}`;
+    if((perDay[ds]||0) >= PER_DAY) continue;
+    for(const h of SLOTS){ const s=`${ds} ${pad(h)}:00`; if(!taken.has(s) && parse(s).getTime()>soon) return s; }
+  }
+  return "now";
+}
+
+// ---------- GitHub API ----------
+async function gh(path, opts={}){
+  const r = await fetch("https://api.github.com"+path, {...opts, headers:{"Authorization":"Bearer "+TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opts.body?{"Content-Type":"application/json"}:{})}});
+  if(r.status===204) return null;
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){ const e=new Error(j.message||("GitHub error "+r.status)); e.status=r.status; throw e; }
+  return j;
+}
+function blobUpload(b64, onProgress){   // XHR so big videos show progress
+  return new Promise((res, rej)=>{
+    const x = new XMLHttpRequest();
+    x.open("POST", `https://api.github.com/repos/${REPO}/git/blobs`);
+    x.setRequestHeader("Authorization","Bearer "+TOKEN);
+    x.setRequestHeader("Accept","application/vnd.github+json");
+    x.setRequestHeader("Content-Type","application/json");
+    x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded/e.total);
+    x.onload = () => { let j={}; try{ j=JSON.parse(x.responseText);}catch(e){} x.status<300 ? res(j.sha) : rej(new Error(j.message||("upload failed "+x.status))); };
+    x.onerror = () => rej(new Error("network dropped – try again on better internet"));
+    x.send(JSON.stringify({content:b64, encoding:"base64"}));
+  });
+}
+// one commit: entries = [{path, sha|null, content?}]  (sha null = delete)
+async function commit(message, entries){
+  for(let attempt=0; attempt<4; attempt++){
+    const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
+    const head = await gh(`/repos/${REPO}/git/commits/${ref.object.sha}`);
+    const tree = await gh(`/repos/${REPO}/git/trees`, {method:"POST", body:JSON.stringify({base_tree:head.tree.sha,
+      tree: entries.map(e => e.content!=null ? {path:e.path,mode:"100644",type:"blob",content:e.content} : {path:e.path,mode:"100644",type:"blob",sha:e.sha})})});
+    const c = await gh(`/repos/${REPO}/git/commits`, {method:"POST", body:JSON.stringify({message, tree:tree.sha, parents:[ref.object.sha]})});
+    try { await gh(`/repos/${REPO}/git/refs/heads/${BRANCH}`, {method:"PATCH", body:JSON.stringify({sha:c.sha, force:false})}); return; }
+    catch(e){ if(e.status!==422 || attempt===3) throw e; await new Promise(r=>setTimeout(r, 1500)); }  // the cloud committed meanwhile: redo on top
+  }
+}
+const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+const fromB64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+function fileB64(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(",")[1]); fr.onerror=()=>rej(fr.error); fr.readAsDataURL(file); }); }
+
+async function load(){
+  const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`);
+  const head = await gh(`/repos/${REPO}/git/commits/${ref.object.sha}`);
+  const tree = await gh(`/repos/${REPO}/git/trees/${head.tree.sha}?recursive=1`);
+  const files = tree.tree.filter(t=>t.type==="blob");
+  const byPath = Object.fromEntries(files.map(f=>[f.path,f]));
+  const read = async f => { try { return JSON.parse(fromB64((await gh(`/repos/${REPO}/git/blobs/${f.sha}`)).content)); } catch(e){ return {title:f.path, _bad:true}; } };
+  const group = async dir => {
+    const js = files.filter(f=>f.path.startsWith(dir+"/") && f.path.endsWith(".json"));
+    if(dir==="posted") js.sort((a,b)=>a.path<b.path?1:-1);
+    const list = await Promise.all(js.slice(0, dir==="posted"?60:200).map(async f=>{
+      const id = f.path.slice(dir.length+1,-5);
+      const vid = files.find(v=>v.path.startsWith(`${dir}/${id}.`) && !v.path.endsWith(".json"));
+      return {id, dir, json:f, video:vid||null, meta:await read(f)};
+    }));
+    return list;
+  };
+  [state.queue, state.posted, state.failed] = await Promise.all(["queue","posted","failed"].map(group));
+  state.queue.sort((a,b)=>(parse(a.meta.time)||0)-(parse(b.meta.time)||0));
+  state.posted.sort((a,b)=>String(b.meta.posted_at||"").localeCompare(String(a.meta.posted_at||"")));
+  render();
+  lastRun();
+}
+async function lastRun(){
+  try {
+    const r = await gh(`/repos/${REPO}/actions/runs?per_page=1`);
+    const run = r.workflow_runs && r.workflow_runs[0];
+    if(!run){ $("#runline").textContent="cloud: no runs yet"; return; }
+    const ago = Math.round((Date.now()-new Date(run.updated_at))/60e3);
+    const st = run.status!=="completed" ? "running now ⏳" : run.conclusion==="success" ? "ok ✅" : run.conclusion+" ⚠️";
+    $("#runline").textContent = `cloud ${st}\nlast check ${ago<1?"just now":ago+" min ago"}`;
+    $("#runline").style.whiteSpace="pre";
+  } catch(e){ $("#runline").textContent=""; }
+}
+
+// ---------- screens ----------
+function render(){
+  $("#nq").textContent = state.queue.length ? `(${state.queue.length})` : "";
+  $("#nf").textContent = state.failed.length ? `(${state.failed.length})` : "";
+  const b = bestSlot(); $("#bestline").textContent = $("#when").value==="best" ? `Auto pick: ${nice(b)}` : "";
+
+  const q = $("#tab-queue"); q.replaceChildren();
+  if(!state.queue.length) q.append(el("div",{class:"card empty"},"Nothing waiting. Add a Short in ➕ New."));
+  for(const it of state.queue){
+    const m = it.meta;
+    q.append(el("div",{class:"card item"},
+      el("div",{class:"t"}, m.title||it.id),
+      el("div",{class:"m"}, "⏰ ", nice(m.time), "  ·  ", m.privacy||"public", it.video?"":"  ·  ⚠️ video missing", m.tries?`  ·  tried ${m.tries}x: ${String(m.last_error||"").slice(0,90)}`:""),
+      el("div",{class:"acts"},
+        el("button",{class:"small", onclick:()=>retime(it,"now")},"🚀 Post now"),
+        el("button",{class:"small", onclick:()=>askTime(it)},"🕒 Change time"),
+        el("button",{class:"small", onclick:()=>retitle(it)},"✏️ Title"),
+        el("button",{class:"small danger", onclick:()=>cancel(it)},"🗑 Cancel"))));
+  }
+  const p = $("#tab-posted"); p.replaceChildren();
+  if(!state.posted.length) p.append(el("div",{class:"card empty"},"Nothing posted from the cloud yet."));
+  for(const it of state.posted){
+    const m = it.meta;
+    p.append(el("div",{class:"card item"},
+      el("div",{class:"t"}, m.title||it.id),
+      el("div",{class:"m"}, "✅ ", m.posted_at||"", "  ·  ", m.link ? el("a",{href:m.link,target:"_blank",rel:"noopener"},"open on YouTube") : "")));
+  }
+  const f = $("#tab-failed"); f.replaceChildren();
+  if(!state.failed.length) f.append(el("div",{class:"card empty"},"No failed posts. 🎉"));
+  for(const it of state.failed){
+    const m = it.meta;
+    f.append(el("div",{class:"card item"},
+      el("div",{class:"t"}, m.title||it.id),
+      el("div",{class:"m bad"}, String(m.last_error||"unknown error").slice(0,240)),
+      el("div",{class:"acts"},
+        it.video ? el("button",{class:"small", onclick:()=>retry(it)},"🔁 Try again") : null,
+        el("button",{class:"small danger", onclick:()=>remove(it)},"🗑 Delete"))));
+  }
+}
+function tab(name){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===name));
+  for(const t of ["new","queue","posted","failed"]) $("#tab-"+t).hidden = t!==name;
+}
+
+// ---------- actions ----------
+async function busy(label, fn){ toast(label+"…", 60000); try { await fn(); await load(); toast("Done ✅"); } catch(e){ toast("❌ "+e.message, 7000); } }
+function metaEntry(it, meta, dir){ return {path:`${dir||it.dir}/${it.id}.json`, content:JSON.stringify(meta,null,1)}; }
+function retime(it, t){ return busy("Saving", ()=>commit(`web: time ${it.id} -> ${t}`, [metaEntry(it, {...it.meta, time:t})])); }
+function askTime(it){
+  const cur = it.meta.time && it.meta.time!=="now" ? it.meta.time : bestSlot();
+  const v = prompt("New time (Tanzania time), like 2026-12-14 16:00 — or type: now / best", cur==="now"?"now":cur);
+  if(v==null) return;
+  const s = v.trim().toLowerCase()==="best" ? bestSlot() : v.trim().toLowerCase()==="now" ? "now" : v.trim().replace("T"," ");
+  if(s!=="now" && !parse(s)) return toast("❌ Use the form 2026-12-14 16:00", 6000);
+  retime(it, s);
+}
+function retitle(it){
+  const v = prompt("New title", it.meta.title||""); if(!v || !v.trim()) return;
+  busy("Saving", ()=>commit(`web: title ${it.id}`, [metaEntry(it, {...it.meta, title:v.trim().slice(0,100)})]));
+}
+function cancel(it){
+  if(!confirm(`Cancel "${it.meta.title}"? It will not be posted and the video is removed from the cloud.`)) return;
+  busy("Canceling", ()=>commit(`web: cancel ${it.id}`, [{path:it.json.path, sha:null}, ...(it.video?[{path:it.video.path, sha:null}]:[])]));
+}
+function remove(it){
+  if(!confirm(`Delete "${it.meta.title}" from the failed list?`)) return;
+  busy("Deleting", ()=>commit(`web: delete ${it.id}`, [{path:it.json.path, sha:null}, ...(it.video?[{path:it.video.path, sha:null}]:[])]));
+}
+function retry(it){
+  const meta = {...it.meta, time:"now", tries:0}; delete meta.last_error;
+  const ext = it.video.path.slice(it.video.path.lastIndexOf("."));
+  busy("Sending back to queue", ()=>commit(`web: retry ${it.id}`, [
+    {path:it.json.path, sha:null}, {path:it.video.path, sha:null},
+    {path:`queue/${it.id}${ext}`, sha:it.video.sha}, metaEntry(it, meta, "queue")]));
+}
+
+async function send(){
+  const file = $("#file").files[0], title = $("#title").value.trim();
+  if(!file) return toast("Pick a video first");
+  if(!title) return toast("Type a title (your hook)");
+  if(file.size > MAX_MB*1024*1024) return toast(`❌ Video is ${(file.size/1048576).toFixed(0)} MB. Max is ${MAX_MB} MB.`, 6000);
+  let time;
+  const w = $("#when").value;
+  if(w==="now") time = "now";
+  else if(w==="best") time = bestSlot();
+  else { time = ($("#pick").value||"").replace("T"," "); if(!parse(time)) return toast("Pick a date and time"); }
+  const id = "web-" + fmt(new Date()).replace(/[-: ]/g,"") + Math.random().toString(36).slice(2,5);
+  const ext = (file.name.match(/\.(mp4|mov|m4v|webm|mkv)$/i)||[".mp4"])[0].toLowerCase();
+  const meta = {title, description:$("#desc").value, time, privacy:$("#privacy").value,
+    tags:$("#tags").value.split(",").map(s=>s.trim()).filter(Boolean), source:"clipcast-web"};
+  if($("#comment").value.trim()) meta.comment = $("#comment").value.trim();
+  const btn = $("#send"), bar = $("#bar"), fill = bar.firstElementChild;
+  btn.disabled = true; bar.style.display="block"; fill.style.width="2%";
+  try {
+    btn.textContent = "Reading video…";
+    const b64 = await fileB64(file);
+    btn.textContent = "Uploading… keep this page open";
+    const sha = await blobUpload(b64, p => { fill.style.width = Math.max(2, p*90)+"%"; btn.textContent = `Uploading… ${Math.round(p*100)}%`; });
+    btn.textContent = "Adding to queue…"; fill.style.width="95%";
+    await commit(`web: add ${title.slice(0,60)}`, [{path:`queue/${id}${ext}`, sha}, {path:`queue/${id}.json`, content:JSON.stringify(meta,null,1)}]);
+    fill.style.width="100%";
+    toast(`✅ Sent! Posts ${nice(time)}`, 6000);
+    $("#file").value=""; $("#title").value=""; $("#comment").value="";
+    await load(); tab("queue");
+  } catch(e){ toast("❌ "+e.message, 8000); }
+  finally { btn.disabled=false; btn.textContent="Send to cloud ☁️"; setTimeout(()=>{bar.style.display="none";},800); }
+}
+
+// ---------- start ----------
+async function start(){
+  if(!TOKEN){ $("#setup").hidden=false; $("#app").hidden=true; return; }
+  try {
+    const repo = await gh(`/repos/${REPO}`);
+    BRANCH = repo.default_branch;
+    if(repo.permissions && !repo.permissions.push) throw new Error("this key can't write to the repo. Give it Contents: Read and write.");
+    $("#setup").hidden=true; $("#app").hidden=false;
+    await load();
+  } catch(e){
+    $("#setup").hidden=false; $("#app").hidden=true;
+    toast("❌ " + (e.status===401 ? "That key doesn't work (wrong or expired). Make a new one." : e.status===404 ? "Can't see the repo. Did you pick clipcast-cloud for the key?" : e.message), 8000);
+  }
+}
+$("#connect").onclick = () => { const t=$("#tok").value.trim(); if(!t) return toast("Paste the key first"); TOKEN=t; REPO=$("#repo").value.trim(); store.set("cc_token",TOKEN); store.set("cc_repo",REPO); $("#tok").value=""; start(); };
+$("#logout").onclick = e => { e.preventDefault(); if(!confirm("Remove the key from this device?")) return; store.del("cc_token"); TOKEN=null; start(); };
+$("#refresh").onclick = e => { e.preventDefault(); busy("Refreshing", async()=>{}); };
+$("#send").onclick = send;
+$("#when").onchange = () => { $("#pick").hidden = $("#when").value!=="pick"; render(); };
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$("#repo").value = REPO;
+setInterval(()=>{ if(TOKEN && BRANCH && document.visibilityState==="visible") load().catch(()=>{}); }, 120000);
+start();
+</script>
+</body>
+</html>
